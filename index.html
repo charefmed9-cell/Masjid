@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>إدارة المسجد والحي</title>
+<meta name="claude:search" content="تطبيق ويب عربي لإدارة المسجد والحي. يسجّل إعارة الأغراض ومخزونها، ويتابع حالة أغراض المسجد الثابتة، ويدير قائمة السكان واشتراكاتهم الشهرية عبر بطاقات NFC. فيه لوحة تحكم للمالك لإيقاف التطبيق ونشر تنبيه عام. يبدأ بشاشة تسجيل دخول بالبريد والرمز. للساكن زر لتسجيل معلوماته برمز يسلّمه له المسؤول، ثم يرى بياناته وحالة اشتراكه ويطلب إعارة الأغراض. يشبه نظام جرد وإعارة بسيطاً.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#f3f5f1;--cd:#fff;--tx:#17251f;--mu:#62706a;--pr:#14614a;--pt:#fff;--ok:#1b7f3b;--bad:#d42a2a;--wn:#b9770e;--lo:#6d3fc4;--bd:#dbe2dc;--sh:0 1px 3px rgba(20,40,30,.1);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1612;--cd:#17231d;--tx:#e5eee9;--mu:#9bb0a6;--pr:#4cc9a0;--pt:#08201a;--ok:#5fd48a;--bad:#ff7b7b;--wn:#f2b84b;--lo:#c4b0ff;--bd:#27382f;--sh:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1612;--cd:#17231d;--tx:#e5eee9;--mu:#9bb0a6;--pr:#4cc9a0;--pt:#08201a;--ok:#5fd48a;--bad:#ff7b7b;--wn:#f2b84b;--lo:#c4b0ff;--bd:#27382f;--sh:none;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;font-family:Tajawal,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--tx);line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--cd);z-index:10}
+#hd{position:sticky;top:env(safe-area-inset-top,0px);background:var(--cd);padding:10px 14px;z-index:9;border-bottom:1px solid var(--bd)}
+main{padding:8px 14px 96px;max-width:640px;margin:0 auto}
+h3{margin:14px 0 6px}small,.mu{color:var(--mu)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.acts .btn{flex:1}
+.btn{border:0;border-radius:12px;padding:12px 14px;background:var(--pr);color:var(--pt);font:inherit;font-weight:700;cursor:pointer;min-height:44px;transition:transform .09s}
+.btn:active,.tap:active{transform:scale(.94)}
+.btn.big{width:100%;padding:16px;font-size:1.1rem;margin:10px 0}
+.btn.s{background:transparent;color:var(--pr);box-shadow:inset 0 0 0 1.5px var(--pr)}
+.btn.d{background:var(--bad);color:var(--pt)}
+.btn.sm{padding:6px 12px;min-height:36px;font-size:.85rem}
+.card{background:var(--cd);border-radius:14px;padding:12px;margin:8px 0;box-shadow:var(--sh);border:1px solid var(--bd);transition:transform .09s}
+.card.late{border-color:var(--bad);box-shadow:0 0 0 2px color-mix(in srgb,var(--bad) 30%,transparent)}
+.bg{padding:2px 10px;border-radius:99px;font-size:.78rem;font-weight:700;color:var(--pt);white-space:nowrap}
+.bg.ok{background:var(--ok)}.bg.bad{background:var(--bad)}.bg.wn{background:var(--wn)}.bg.lost{background:var(--lo)}
+.nt{background:color-mix(in srgb,var(--wn) 22%,var(--cd));padding:8px 12px;border-radius:10px;margin-top:8px;font-size:.9rem}
+.nt.bad{background:var(--bad);color:var(--pt);font-weight:700;animation:pulse 1.6s infinite;cursor:pointer}
+@keyframes pulse{50%{opacity:.8}}
+.inp{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1.5px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;margin:4px 0 10px}
+.inp.bad,.qi.bad{border-color:var(--bad)}
+label{display:block;font-size:.9rem;color:var(--mu)}
+.err{color:var(--bad);font-weight:700;font-size:.9rem}.err:empty{display:none}
+.qi{width:76px;text-align:center;font:inherit;font-size:1.2rem;padding:8px;border-radius:10px;border:1.5px solid var(--bd);background:var(--bg);color:var(--tx)}
+.q.done{opacity:.65;border-color:var(--ok)}
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:14px;z-index:30;animation:fade .15s}
+.mb{background:var(--cd);color:var(--tx);border-radius:18px;padding:16px;width:min(100%,460px);max-height:86vh;overflow:auto;animation:pop .2s ease}
+@keyframes pop{from{transform:scale(.9);opacity:0}}@keyframes fade{from{opacity:0}}
+.scr{animation:inA .26s ease}.scr.back{animation:inB .26s ease}
+@keyframes inA{from{opacity:0;transform:translateX(-30px)}}@keyframes inB{from{opacity:0;transform:translateX(30px)}}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--cd);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px);z-index:10}
+nav button{flex:1;background:none;border:0;padding:8px 0;color:var(--mu);font:inherit;font-size:.78rem;transition:transform .09s}
+nav button:active{transform:scale(.9)}nav button.on{color:var(--pr);font-weight:700}
+#ts{position:fixed;bottom:84px;left:50%;transform:translate(-50%,20px);background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:99px;opacity:0;transition:.2s;z-index:40;pointer-events:none}
+#ts.on{opacity:1;transform:translate(-50%,0)}
+body.u{--bg:#f4f1fb;--cd:#fff;--tx:#241a3a;--mu:#6b6080;--pr:#6a3fc4;--pt:#fff;--bd:#e0d8f0;--sh:0 2px 8px rgba(80,40,160,.12)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) body.u{--bg:#14101f;--cd:#1e1830;--tx:#ece6fa;--mu:#a99cc4;--pr:#b79bff;--pt:#1a0f33;--bd:#33294d;--sh:none}}
+:root[data-theme="dark"] body.u{--bg:#14101f;--cd:#1e1830;--tx:#ece6fa;--mu:#a99cc4;--pr:#b79bff;--pt:#1a0f33;--bd:#33294d;--sh:none}
+body.u #hd{background:linear-gradient(135deg,#6a3fc4,#9b6bff);color:#fff;border-bottom:0;border-radius:0 0 22px 22px}
+body.u #hd small{color:#fff}body.u #hd .btn{background:rgba(255,255,255,.2);color:#fff;box-shadow:none}
+body.u .card{border-radius:22px}body.u .btn.big{border-radius:22px}
+.bdg{background:var(--bad);color:var(--pt);border-radius:99px;padding:0 6px;margin-inline-start:4px;font-size:.75rem}
+.kv{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--bd)}.kv:last-child{border:0}
+.btn.upd{background:var(--wn);color:#fff;animation:pulse 1.6s infinite}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header id="hd"></header>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div id="mo"></div>
+<div id="ts"></div>
+<script>window.onerror=function(m,u,l){var a=document.getElementById('app');if(a)a.innerHTML='<pre style="white-space:pre-wrap;direction:ltr;padding:12px;color:#d42a2a">Error: '+m+' (line '+l+')</pre>'}</script>
+<script>
+// ===== رابط نشر Google Apps Script (Web App) =====
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbzr3UQy4gQ1O4REzD2FAIsCmp3_4e_2ICadiQJ6JXarvKl5NzkU3zTEXjEcZysShiw/exec';
+const DEMO=!GAS_URL.startsWith('http');
+const KEY='mosque_app_v2';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const dg=s=>String(s||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');
+const nz=s=>String(s||'').replace(/\s/g,'').toLowerCase();
+const full=r=>esc(r.first_name+' '+r.last_name);
+const CC={'سليم':'ok','مكسور':'bad','معطل':'wn','مفقود':'lost'};
+const seed=()=>({inventory:[{id:'i1',item_name:'كراسي',total_qty:40,available_qty:40},{id:'i2',item_name:'طاولات',total_qty:10,available_qty:10},{id:'i3',item_name:'قدور الطبخ',total_qty:6,available_qty:6}],loans:[],assets:[{id:'a1',item_name:'مكبّر الصوت',serial_number:'SN-001',condition:'سليم',updated_at:today()},{id:'a2',item_name:'مكيّف القاعة',serial_number:'SN-114',condition:'معطل',updated_at:today()}],residents:[{resident_id:'r1',first_name:'أحمد',last_name:'بن علي',father_name:'محمد',phone:'0550000001',national_id:'',nfc_uid:'04A1B2C3'},{resident_id:'r2',first_name:'يوسف',last_name:'مراد',father_name:'عمر',phone:'0660000002',national_id:'',nfc_uid:''}],subs:[],config:{app_status:'active',notice_message:'',updated_at:new Date().toISOString()}});
+let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!D)D=DEMO?seed():{inventory:[],loans:[],assets:[],residents:[],subs:[],config:{app_status:'active',notice_message:'',updated_at:''}};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
+let SES=null,OUT=[];try{SES=JSON.parse(localStorage.getItem('mosque_ses'));OUT=JSON.parse(localStorage.getItem('mosque_out'))||[]}catch(e){}
+const S={tab:'loans',role:SES?SES.role:'',sub:'home',back:false,paused:'',flt:'all',q:''};
+let UPD='';
+const A={},V={};
+const overdue=l=>l.status==='active'&&l.return_date<=today();
+const paid=r=>D.subs.some(s=>s.resident_id===r.resident_id&&s.month_key===today().slice(0,7));
+const itemsTxt=l=>{try{return JSON.parse(l.items_json).map(x=>esc(x.item_name||x.name)+' ×'+x.qty).join('، ')}catch(e){return ''}};
+const toast=m=>{const t=$('#ts');t.textContent=m;t.className='on';clearTimeout(toast.h);toast.h=setTimeout(()=>t.className='',2000)};
+
+// ===== النوافذ =====
+let M={};
+const modal=h=>{$('#mo').innerHTML=h?`<div class="mo"><div class="mb">${h}</div></div>`:''};
+const close=()=>{nfcStop();modal('')};
+function form(title,fs,cb,btn='حفظ',extra=''){M.cb=cb;
+ modal(`<h3>${title}</h3>${fs.map(f=>`<label>${f[1]}<input class="inp" name="${f[0]}" type="${f[2]||'text'}" value="${esc(f[3])}"></label>`).join('')}${extra}<div class="err" id="er"></div><div class="acts"><button class="btn" data-a="fsave">${btn}</button><button class="btn s" data-a="close">إلغاء</button></div>`)}
+function ask(msg,yes,btn='نعم'){M.yes=yes;modal(`<p>${msg}</p><div class="acts"><button class="btn d" data-a="yes">${btn}</button><button class="btn s" data-a="close">لا</button></div>`)}
+A.close=close;
+A.yes=()=>{const f=M.yes;close();f()};
+A.fsave=()=>{const v={};document.querySelectorAll('#mo .inp').forEach(i=>v[i.name]=i.value.trim());const e=M.cb(v);if(typeof e==='string')$('#er').textContent=e;else if(e!==1)close()};
+
+// ===== NFC (Web NFC على كروم أندرويد، مع محاكاة للتجربة) =====
+let NF=null;
+const nfcStop=()=>{if(NF){clearInterval(NF.iv);NF.ac.abort();NF=null}};
+function nfcRead(el,cb,auto){nfcStop();let t=10,sfx='NDEFReader' in window?'':' — المتصفح لا يدعم NFC، استخدم المحاكاة';const ac=new AbortController();
+ const say=()=>el.textContent=`⏳ ${t} ثوانٍ — قرّب البطاقة من ظهر الهاتف${sfx}`;
+ const done=id=>{if(!NF)return;nfcStop();el.textContent='✓ '+id;cb(id)};
+ NF={ac,done,iv:setInterval(()=>{t--;if(t>0)return say();nfcStop();el.textContent='⏱ انتهت المهلة وأُلغيت العملية';if(auto)setTimeout(()=>document.contains(el)&&close(),1500)},1000)};
+ say();
+ if('NDEFReader' in window){try{const r=new NDEFReader();r.onreading=e=>done((e.serialNumber||'').replace(/:/g,'').toUpperCase());r.scan({signal:ac.signal}).catch(()=>{sfx=' — تعذّر تشغيل NFC (تحقق من الإذن)'})}catch(e){}}}
+
+// ===== العرض =====
+const tabs=()=>[['loans','📦','الإعارة'],['assets','🛠','أغراض المسجد'],['res','👥','السكان']].concat(S.role==='owner'?[['ctl','⚙','التحكم']]:[]);
+function render(anim){
+ ['requests','admins','updates','agreements'].forEach(k=>{if(!D[k])D[k]=[]});
+ document.body.classList.toggle('u',!!SES&&SES.role==='user');
+ if(SES&&SES.role==='user')return userRender(anim);
+ if(!SES){$('#hd').innerHTML='';$('#nav').innerHTML='';$('#app').innerHTML=loginView();return}
+ if(S.tab==='ctl'&&S.role!=='owner')S.tab='loans';
+ const c=D.config,ow=S.role==='owner',od=D.loans.filter(overdue),np=D.requests.filter(q=>q.status==='pending').length,ps=c.app_status==='paused'||!!S.paused;
+ $('#hd').innerHTML=`<div class="row"><b>🕌 إدارة المسجد والحي</b><span><small>${esc(SES.label)}</small> <button class="btn sm s" data-a="bell">🔔${np?`<b class="bdg">${np}</b>`:''}</button> <button class="btn sm s" data-a="logout">تسجيل الخروج</button></span></div>`
+  +(c.notice_message?`<div class="nt">📢 ${esc(c.notice_message)}</div>`:'')
+  +(od.length?`<div class="nt bad" data-a="od">⚠ ${od.length} إعارة تجاوزت موعد الإرجاع — اضغط للتفاصيل</div>`:'');
+ $('#nav').innerHTML=tabs().map(t=>`<button class="${S.tab===t[0]?'on':''}" data-a="tab" data-t="${t[0]}"><div style="font-size:1.3rem">${t[1]}</div>${t[2]}</button>`).join('');
+ const v=ps&&!ow?`<div class="card" style="text-align:center;padding:32px"><div style="font-size:3rem">⏸</div><h2>التطبيق متوقف مؤقتاً</h2><p class="mu">${esc(S.paused||c.notice_message||'يُرجى المحاولة لاحقاً')}</p>${updBtn()}</div>`:V[S.tab]();
+ $('#app').innerHTML=`<section class="${anim?'scr'+(S.back?' back':''):''}">${ps&&ow?'<div class="nt bad">⏸ التطبيق متوقف عند الأدمن</div>':''}${v}</section>`}
+A.tab=b=>{const ids=tabs().map(t=>t[0]);S.back=ids.indexOf(b.dataset.t)<ids.indexOf(S.tab);S.tab=b.dataset.t;render(1)};
+// ===== تسجيل الدخول والمزامنة مع Apps Script =====
+const loginView=()=>`<div class='card' style='margin-top:40px'><div style='text-align:center;font-size:2.6rem'>🕌</div><h3 style='text-align:center'>تسجيل الدخول</h3><label>البريد الإلكتروني<input class='inp' id='le' type='email' autocomplete='username'></label><label>الرمز السري<input class='inp' id='lp' type='password' inputmode='numeric' autocomplete='current-password'></label><div class='err' id='ler'></div><button class='btn big' data-a='login'>دخول</button><div id='updb'>${updBtn()}</div>${DEMO?`<div class='nt'>وضع تجريبي محلي: لم يُضبط GAS_URL بعد، فلا يتحقق التطبيق من الرمز.<div class='acts'><button class='btn sm s' data-a='demo' data-r='owner'>دخول تجريبي: المالك</button><button class='btn sm s' data-a='demo' data-r='admin'>دخول تجريبي: الأدمن</button></div></div>`:''}</div>`;
+let ST='',busy=false;
+const saveOut=()=>{try{localStorage.setItem('mosque_out',JSON.stringify(OUT))}catch(e){}};
+async function api(action,data,c=SES){const r=await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,email:c.email,pin:c.pin,data:data||{}})});return r.json()}
+function push(action,data){if(DEMO)return;OUT.push({action,data});saveOut();flush()}
+async function pull(){const r=await api('getAllData');
+ if(r.need_name){if(!M.nt){M.nt=1;await autoName(SES.email,SES.pin);return pull()}A.logout();return}
+ if(r.paused){S.paused=r.notice_message||'متوقف';return}
+ if(!r.ok)throw new Error(r.error);
+ const d=r.data,n=x=>String(x==null?'':x).slice(0,10),s=x=>String(x==null?'':x);S.paused='';
+ D={inventory:d.inventory.map(x=>({...x,id:s(x.id)})),loans:d.loans.map(l=>({...l,loan_id:s(l.loan_id),phone:s(l.phone),loan_date:n(l.loan_date),return_date:n(l.return_date),items_json:s(l.items_json)})),assets:d.assets.map(a=>({...a,id:s(a.id),updated_at:n(a.updated_at)})),residents:d.residents.map(x=>({...x,phone:s(x.phone),nfc_uid:s(x.nfc_uid)})),subs:d.subscriptions.map(x=>({...x,month_key:s(x.month_key).slice(0,7)})),config:d.config,requests:(d.requests||[]).map(q=>({...q,phone:s(q.phone),items_json:s(q.items_json),return_date:n(q.return_date)})),admins:d.admins||[],updates:d.updates||[],agreements:d.agreements||[]};save()}
+async function flush(){if(busy||DEMO||!SES||SES.role==='user')return;busy=true;
+ try{while(OUT.length){const o=OUT[0],r=await api(o.action,o.data);
+  if(r.need_name&&!M.nt){M.nt=1;await autoName(SES.email,SES.pin);continue}
+  if(r.need_name){A.logout();toast('تعذّر الدخول، سجّل الدخول من جديد');throw 0}
+  if(r.paused&&S.role!=='owner'){S.paused=r.notice_message||'متوقف';throw 0}
+  OUT.shift();saveOut();if(!r.ok)toast('⛔ '+(r.error||'رفض الخادم العملية'))}
+  await pull();ST=''}
+ catch(e){ST=e===0?'':e instanceof TypeError?'بلا اتصال — البيانات محفوظة محلياً':String(e.message)}
+ busy=false;render()}
+A.sync=()=>DEMO?toast('ضع GAS_URL أولاً'):flush();
+A.login=async b=>{const email=$('#le').value.trim().toLowerCase(),pin=$('#lp').value.trim(),er=$('#ler');
+ if(!email||!pin){er.textContent='أدخل البريد والرمز';return}
+ if(DEMO){er.textContent='ضع رابط النشر في GAS_URL أولاً، أو استخدم الدخول التجريبي';return}
+ b.disabled=true;er.textContent='';
+ try{let r=await api('login',{},{email,pin});
+  if(!r.ok){er.textContent=r.paused?'⏸ '+r.notice_message:r.error;b.disabled=false;return}
+  if(r.user.role==='admin'&&!r.user.name){const r2=await autoName(email,pin);if(r2)r=r2}
+  finishLogin(r,email,pin)}
+ catch(e){er.textContent=e instanceof TypeError?'تعذّر الوصول للخادم: تحقق من الإنترنت ومن أن النشر مفتوح لـ «أي شخص»':'ردّ غير صالح من السكربت (غالباً النشر لا يحتوي doGet/doPost): أعد النشر بنسخة جديدة';b.disabled=false}};
+A.demo=b=>{const o=b.dataset.r==='owner';
+ if(!o&&D.config.app_status==='paused'){$('#ler').textContent='⏸ '+(D.config.notice_message||'التطبيق متوقف مؤقتاً');return}
+ SES={email:'',pin:'',role:b.dataset.r,label:o?'المالك':'الأدمن'};S.role=SES.role;S.tab='loans';S.sub='home';render(1)};
+A.logout=()=>{SES=null;S.role='';S.paused='';try{localStorage.removeItem('mosque_ses');localStorage.removeItem('mosque_ud')}catch(e){}UD=null;UST='';close();render(1);pubInfo()};
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='lp')A.login($('[data-a="login"]'));else if(e.target.id==='uc')A.ucode($('[data-a="ucode"]'))});
+
+// ===== أولاً: الإعارة والمخزون =====
+V.loans=()=>{const act=D.loans.filter(l=>l.status==='active').sort((a,b)=>a.return_date.localeCompare(b.return_date));
+ return `<button class="btn big" data-a="newLoan">＋ تسجيل إعارة جديدة</button><h3>الإعارات الحالية (${act.length})</h3>`
+ +(act.map(loanCard).join('')||'<p class="mu">لا توجد إعارات جارية.</p>')
+ +`<div class="row"><h3>الأغراض القابلة للإعارة</h3><button class="btn sm" data-a="itemForm">＋ غرض</button></div>`
+ +D.inventory.map(i=>`<div class="card"><div class="row"><b>${esc(i.item_name)}</b><span class="bg ${i.available_qty?'ok':'bad'}">المتبقي ${i.available_qty} من ${i.total_qty}</span></div><div class="acts"><button class="btn sm s" data-a="itemForm" data-id="${i.id}">تعديل</button><button class="btn sm d" data-a="itemDel" data-id="${i.id}">حذف</button></div></div>`).join('')};
+const loanCard=l=>{const o=overdue(l);return `<div class="card tap ${o?'late':''}" data-a="loan" data-id="${l.loan_id}"><div class="row"><b>${esc(l.first_name)} ${esc(l.last_name)}</b><span class="bg ${o?'bad':'ok'}">${o?'متأخرة':'جارية'}</span></div><small>الإرجاع: ${l.return_date} · ${itemsTxt(l)}</small></div>`};
+A.itemForm=b=>{const i=D.inventory.find(x=>x.id===b.dataset.id);
+ form(i?'تعديل غرض':'إضافة غرض',[['item_name','اسم الغرض','text',i&&i.item_name],['total_qty','الكمية الكاملة','number',i&&i.total_qty],['available_qty','المتبقي حالياً','number',i&&i.available_qty]],v=>{
+  const t=parseInt(dg(v.total_qty)),a=v.available_qty===''?t:parseInt(dg(v.available_qty));
+  if(!v.item_name||isNaN(t)||isNaN(a))return 'أدخل اسماً وكميات صحيحة';
+  if(a>t)return '⛔ المتبقي لا يتجاوز الكمية الكاملة';
+  const it=i||{id:uid('i')};Object.assign(it,{item_name:v.item_name,total_qty:t,available_qty:a});if(!i)D.inventory.push(it);
+  save();push('saveInventoryItem',it);render()})};
+A.itemDel=b=>ask('حذف هذا الغرض من المخزون؟',()=>{D.inventory=D.inventory.filter(i=>i.id!==b.dataset.id);save();push('deleteInventoryItem',{id:b.dataset.id});render()},'حذف');
+A.newLoan=()=>form('إعارة جديدة — بيانات المستعير',[['first_name','الاسم','text'],['last_name','اللقب','text'],['phone','رقم الهاتف','tel']],v=>{
+ if(!v.first_name||!v.last_name||!v.phone)return 'أكمل الاسم واللقب ورقم الهاتف';
+ M.v=v;findRes(v);return 1},'متابعة');
+function findRes(v){let best=null,bs=0;
+ D.residents.forEach(r=>{const s=(nz(r.first_name)==nz(v.first_name)?1:0)+(nz(r.last_name)==nz(v.last_name)?1:0)+(dg(r.phone)&&dg(r.phone)==dg(v.phone)?2:0);if(s>bs){bs=s;best=r}});
+ if(bs>=2)modal(`<h3>ساكن مطابق</h3><p>هل تقصد <b>${full(best)}</b> (${esc(best.phone)})؟</p><div class="acts"><button class="btn" data-a="pickRes" data-id="${best.resident_id}">نعم، اختياره</button><button class="btn s" data-a="asGuest">لا، مستعير عابر</button></div>`);
+ else modal(`<h3>غير مسجل في قائمة السكان</h3><p>هل تريد تسجيله كساكن؟</p><div class="acts"><button class="btn" data-a="regRes">نعم، تسجيله</button><button class="btn s" data-a="asGuest">لا، مستعير عابر</button></div>`)}
+const pick=r=>{M.v={first_name:r.first_name,last_name:r.last_name,phone:r.phone};qtyStep()};
+A.pickRes=b=>pick(D.residents.find(r=>r.resident_id===b.dataset.id));
+A.asGuest=()=>qtyStep();
+A.regRes=()=>resForm(null,pick,M.v);
+function qtyStep(){const its=D.inventory.filter(i=>i.available_qty>0);
+ modal(`<h3>الأغراض المُعارة</h3><p class="mu">${esc(M.v.first_name)} ${esc(M.v.last_name)}</p>`
+ +(its.map(i=>`<div class="card q" data-id="${i.id}"><div class="row"><b>${esc(i.item_name)}</b><small>الكلي ${i.total_qty} · المتبقي ${i.available_qty}</small></div><div class="row" style="margin-top:8px"><input class="qi" inputmode="numeric" value="00" data-max="${i.available_qty}"><button class="btn sm" data-a="qok">تأكيد</button></div><div class="err"></div></div>`).join('')||'<p class="err">لا توجد أغراض متاحة حالياً.</p>')
+ +`<label>تاريخ الإرجاع<input class="inp" type="date" id="rd" min="${today()}"></label><div class="err" id="er"></div><div class="acts"><button class="btn" data-a="loanSave">حفظ</button><button class="btn s" data-a="close">إلغاء</button></div>`)}
+A.qok=b=>{const q=b.closest('.q'),inp=q.querySelector('.qi'),n=parseInt(dg(inp.value))||0,max=+inp.dataset.max;
+ if(n>max){q.querySelector('.err').textContent=`⛔ الكمية ${n} تتجاوز المتاح (${max})`;inp.classList.add('bad');return}
+ q.querySelector('.err').textContent='';inp.value=String(n).padStart(2,'0');q.dataset.ok=1;q.classList.add('done');b.textContent='✓';
+ const nx=q.nextElementSibling;if(nx&&nx.classList.contains('q'))nx.querySelector('.qi').focus()};
+A.loanSave=()=>{const items=[];let bad='';
+ document.querySelectorAll('#mo .q').forEach(q=>{const i=D.inventory.find(x=>x.id===q.dataset.id),n=parseInt(dg(q.querySelector('.qi').value))||0;
+  if(n>i.available_qty)bad=`⛔ الكمية تتجاوز المتاح في: ${i.item_name}`;
+  else if(n>0&&!q.dataset.ok)bad=`اضغط «تأكيد» على: ${i.item_name}`;
+  else if(n>0)items.push({id:i.id,item_name:i.item_name,qty:n})});
+ const rd=$('#rd').value;
+ if(!bad&&!items.length)bad='اختر غرضاً واحداً على الأقل';
+ if(!bad&&(!rd||rd<today()))bad='اختر تاريخ إرجاع صحيحاً';
+ if(bad){$('#er').textContent=bad;return}
+ items.forEach(x=>D.inventory.find(i=>i.id===x.id).available_qty-=x.qty);
+ const ln={loan_id:uid('L'),first_name:M.v.first_name,last_name:M.v.last_name,phone:M.v.phone,items_json:JSON.stringify(items),loan_date:today(),return_date:rd,status:'active'};
+ D.loans.push(ln);save();push('createLoan',{...ln,items});close();render();toast('✓ سُجّلت الإعارة')};
+A.loan=b=>{const l=D.loans.find(x=>x.loan_id===b.dataset.id),o=overdue(l);
+ modal(`<h3>تفاصيل الإعارة</h3>${o?'<div class="nt bad">⚠ حلّ موعد الإرجاع ولم تُسجَّل إعادة الأغراض</div>':''}<p><b>${esc(l.first_name)} ${esc(l.last_name)}</b><br><a href="tel:${esc(l.phone)}">${esc(l.phone)}</a></p><p>تاريخ الإعارة: ${l.loan_date}<br>تاريخ الإرجاع: ${l.return_date}<br>الحالة: ${l.status==='active'?'جارية':'أُعيدت'}</p><p>${itemsTxt(l)}</p><div class="acts">${l.status==='active'?`<button class="btn" data-a="ret" data-id="${l.loan_id}">✓ تأكيد الإرجاع</button>`:''}<button class="btn s" data-a="close">إغلاق</button></div>`)};
+A.od=()=>{const o=D.loans.filter(overdue);if(o.length===1)return A.loan({dataset:{id:o[0].loan_id}});modal(`<h3>إعارات متأخرة</h3>${o.map(loanCard).join('')}<div class="acts"><button class="btn s" data-a="close">إغلاق</button></div>`)};
+A.ret=b=>{const l=D.loans.find(x=>x.loan_id===b.dataset.id);l.status='returned';
+ try{JSON.parse(l.items_json).forEach(x=>{const i=D.inventory.find(y=>y.id===x.id);if(i)i.available_qty=Math.min(i.total_qty,i.available_qty+x.qty)})}catch(e){}
+ save();push('returnLoan',{loan_id:l.loan_id});close();render();toast('✓ أُعيدت الأغراض')};
+
+// ===== ثانياً: أغراض المسجد الثابتة =====
+V.assets=()=>`<button class="btn big" data-a="assetForm">＋ إضافة غرض</button>`+(D.assets.map(a=>`<div class="card"><div class="row"><b>${esc(a.item_name)}</b><span class="bg ${CC[a.condition]||'wn'}">${esc(a.condition)}</span></div><small>الرقم التسلسلي: ${esc(a.serial_number)} · آخر تحديث ${a.updated_at}</small><div class="acts"><button class="btn sm" data-a="cond" data-id="${a.id}">تغيير الحالة</button><button class="btn sm s" data-a="assetForm" data-id="${a.id}">تعديل</button><button class="btn sm d" data-a="assetDel" data-id="${a.id}">حذف</button></div></div>`).join('')||'<p class="mu">لا توجد أغراض مسجلة.</p>');
+A.assetForm=b=>{const a=D.assets.find(x=>x.id===b.dataset.id);
+ form(a?'تعديل غرض':'إضافة غرض',[['item_name','اسم الغرض','text',a&&a.item_name],['serial_number','الرقم التسلسلي','text',a&&a.serial_number]],v=>{
+  if(!v.item_name)return 'اكتب اسم الغرض';
+  const x=a||{id:uid('a'),condition:'سليم'};Object.assign(x,v,{updated_at:today()});if(!a)D.assets.push(x);
+  save();push('saveAsset',x);render()})};
+A.assetDel=b=>ask('حذف هذا الغرض؟',()=>{D.assets=D.assets.filter(a=>a.id!==b.dataset.id);save();push('deleteAsset',{id:b.dataset.id});render()},'حذف');
+A.cond=b=>modal(`<h3>حالة الغرض</h3><div class="acts">${Object.keys(CC).map(c=>`<button class="btn" data-a="setCond" data-id="${b.dataset.id}" data-c="${c}">${c}</button>`).join('')}</div><div class="acts"><button class="btn s" data-a="close">إلغاء</button></div>`);
+A.setCond=b=>{const a=D.assets.find(x=>x.id===b.dataset.id);a.condition=b.dataset.c;a.updated_at=today();save();push('saveAsset',a);close();render()};
+
+// ===== ثالثاً: السكان واشتراكات NFC =====
+const resList=()=>{const q=S.q.trim();
+ return D.residents.filter(r=>(S.flt==='all'||(S.flt==='paid')===paid(r))&&(!q||(r.first_name+' '+r.last_name+' '+r.phone).includes(q)))
+ .map(r=>`<div class="card rc"><div class="row"><b>${full(r)}</b><span class="bg ${paid(r)?'ok':'wn'}">${paid(r)?'مدفوع':'غير مدفوع'}</span></div><small>ابن ${esc(r.father_name)} · ${esc(r.phone)}${r.nfc_uid?' · 📡 NFC':''}${D.agreements.some(a=>String(a.resident_id)===String(r.resident_id))?' · ✍ وافق على الاشتراكات':''}<br>🔑 رمز الساكن: <b dir="ltr">${esc(r.access_code||'—')}</b></small><div class="acts"><button class="btn sm" data-a="pay" data-id="${r.resident_id}">تسجيل دفع</button><button class="btn sm s" data-a="resForm" data-id="${r.resident_id}">تعديل</button><button class="btn sm d" data-a="resDel" data-id="${r.resident_id}">حذف</button></div></div>`).join('')||'<p class="mu">لا يوجد سكان مطابقون.</p>'};
+const resChips=()=>{const nA=D.residents.length,nP=D.residents.filter(paid).length;
+ return [['all','الكل',nA],['paid','دفع الاشتراك',nP],['unpaid','لم يدفع',nA-nP]].map(f=>`<button class="btn sm ${S.flt===f[0]?'':'s'}" data-a="flt" data-f="${f[0]}">${f[1]} (${f[2]})</button>`).join('')};
+V.res=()=>S.sub==='list'
+ ?`<button class="btn sm s" data-a="sub" data-s="home">→ رجوع</button><button class="btn big" data-a="resForm">＋ تسجيل جديد</button><input class="inp" id="sq" placeholder="بحث بالاسم أو الهاتف" value="${esc(S.q)}"><div class="acts">${resChips()}</div><div id="rl">${resList()}</div>`
+ :`<p class="mu">${D.residents.filter(paid).length} من ${D.residents.length} سدّدوا اشتراك ${today().slice(0,7)}</p><button class="btn big" data-a="nfc">📡 نظام NFC — دفع الاشتراك</button><button class="btn big s" data-a="sub" data-s="list">👥 إضافة / قائمة السكان</button><button class="btn big s" data-a="cts">📞 أرقام التواصل للسكان</button>`;
+let CT=[];try{CT=JSON.parse(localStorage.getItem('mosque_ct'))||[]}catch(e){}
+const ctSave=l=>{CT=l||[];try{localStorage.setItem('mosque_ct',JSON.stringify(CT))}catch(e){}};
+const ctView=()=>modal(`<h3>📞 أرقام التواصل للسكان</h3><p class="mu">تظهر للسكان غير المسجلين في تطبيقهم.</p>${CT.map(c=>`<div class="kv"><span><b>${esc(c.first_name)} ${esc(c.last_name)}</b><br><a href="tel:${esc(c.phone)}" dir="ltr">${esc(c.phone)}</a></span><button class="btn sm d" data-a="ctDel" data-id="${esc(c.id)}">🗑 حذف</button></div>`).join('')||'<p class="mu">لا توجد أرقام بعد.</p>'}<input class="inp" id="cf" placeholder="الاسم"><input class="inp" id="cl" placeholder="اللقب"><input class="inp" id="cp" type="tel" inputmode="tel" placeholder="رقم الهاتف"><div class="err" id="cer"></div><div class="acts"><button class="btn" data-a="ctAdd">＋ إضافة</button><button class="btn s" data-a="close">إغلاق</button></div>`);
+A.cts=async()=>{ctView();try{const r=await api('getContacts',{});if(r&&r.ok){ctSave(r.contacts);ctView()}}catch(e){}};
+A.ctAdd=async b=>{const f=$('#cf').value.trim(),l=$('#cl').value.trim(),p=$('#cp').value.trim(),er=$('#cer');if(!f||!p){er.textContent='أدخل الاسم ورقم الهاتف';return}
+ b.disabled=true;
+ try{const r=await api('saveContact',{first_name:f,last_name:l,phone:p});if(!r.ok){er.textContent=r.error||'تعذّر الحفظ';b.disabled=false;return}ctSave(r.contacts);ctView();toast('✓ تمت الإضافة')}
+ catch(e){er.textContent='تعذّر الوصول للخادم: تحقق من الإنترنت';b.disabled=false}};
+A.ctDel=b=>{const id=b.dataset.id;ask('حذف هذا الرقم من القائمة؟',async()=>{
+ try{const r=await api('deleteContact',{id});if(!r.ok){toast('⛔ '+(r.error||'تعذّر الحذف'));ctView();return}ctSave(r.contacts);ctView();toast('🗑 تم الحذف')}
+ catch(e){toast('تعذّر الاتصال بالخادم');ctView()}},'حذف')};
+A.sub=b=>{S.sub=b.dataset.s;S.back=S.sub==='home';render(1)};
+A.nfc=()=>{modal(`<h3>نظام NFC</h3><div class="nt" id="ns"></div><div class="row" style="margin-top:10px"><input class="inp" id="sim" placeholder="للمحاكاة: 04A1B2C3" style="margin:0"><button class="btn sm s" data-a="sim">محاكاة</button></div><div class="acts"><button class="btn s" data-a="close">إلغاء</button></div>`);
+ nfcRead($('#ns'),id=>{const r=D.residents.find(x=>x.nfc_uid&&nz(x.nfc_uid)===nz(id));
+  if(r)payConfirm(r,'NFC');else modal(`<h3>بطاقة غير معروفة</h3><p class="err">لا يوجد ساكن مرتبط بالبطاقة ${esc(id)}.</p><div class="acts"><button class="btn s" data-a="close">إغلاق</button></div>`)},true)};
+A.sim=()=>{if(NF)NF.done($('#sim').value.trim()||'04A1B2C3')};
+function payConfirm(r,m){const mk=today().slice(0,7);
+ if(paid(r))return modal(`<h3>مدفوع مسبقاً</h3><p>${full(r)} سدّد اشتراك ${mk}.</p><div class="acts"><button class="btn" data-a="close">حسناً</button></div>`);
+ ask(`تسجيل دفع اشتراك شهر <b>${mk}</b> للساكن <b>${full(r)}</b>؟`,()=>{const sb={resident_id:r.resident_id,full_name:r.first_name+' '+r.last_name,month_key:mk,paid_at:new Date().toISOString(),method:m};D.subs.push(sb);save();push('addSubscription',sb);render();toast('✓ سُجّل الدفع')},'تأكيد الدفع')}
+A.pay=b=>payConfirm(D.residents.find(r=>r.resident_id===b.dataset.id),'يدوي');
+A.resForm=b=>resForm(D.residents.find(r=>r.resident_id===b.dataset.id));
+function resForm(r,after,pre){const p=r||pre||{};
+ form(r?'تعديل ساكن':'تسجيل ساكن جديد',[['first_name','الاسم','text',p.first_name],['last_name','اللقب','text',p.last_name],['father_name','ابن','text',p.father_name],['phone','رقم الهاتف','tel',p.phone],['national_id','رقم بطاقة التعريف الوطنية (اختياري)','text',p.national_id],['nfc_uid','معرّف NFC (اختياري)','text',p.nfc_uid],['access_code','رمز دخول الساكن (يُولَّد تلقائياً)','text',p.access_code||genCode()]],v=>{
+  if(!v.first_name||!v.last_name||!v.phone)return 'الاسم واللقب ورقم الهاتف مطلوبة';
+  if(v.nfc_uid&&D.residents.some(x=>x!==r&&nz(x.nfc_uid)===nz(v.nfc_uid)))return '⛔ هذه البطاقة مرتبطة بساكن آخر';
+  v.access_code=dg(v.access_code)||genCode();
+  if(!/^\d{4,10}$/.test(v.access_code))return '⛔ الرمز أرقام فقط (من 4 إلى 10)';
+  if(D.residents.some(x=>x!==r&&x.access_code===v.access_code))return '⛔ هذا الرمز مستخدم لساكن آخر';
+  let n=r;if(r)Object.assign(r,v);else{n={resident_id:uid('r'),...v};D.residents.push(n)}
+  save();push('saveResident',n);render();if(after){after(n);return 1}if(!r){codeShow(n);return 1}},'حفظ',`<div style="margin-bottom:10px"><button class="btn sm s" data-a="scanForm">📡 قراءة NFC (اختياري)</button></div><div class="nt" id="ns" hidden></div>`)}
+A.scanForm=()=>{const el=$('#ns');el.hidden=false;nfcRead(el,id=>{$('#mo [name="nfc_uid"]').value=id})};
+
+// ===== لوحة المالك (محاكاة ملف system_control_panel) =====
+V.ctl=()=>{const c=D.config,ps=c.app_status==='paused';
+ return `<div class="card"><h3 style="margin-top:0">حالة التطبيق</h3><div class="row"><span class="bg ${ps?'bad':'ok'}">${ps?'متوقف مؤقتاً':'نشط'}</span><button class="btn sm ${ps?'':'d'}" data-a="toggleApp">${ps?'تشغيل التطبيق':'إيقاف مؤقت'}</button></div><small>عند الإيقاف يُمنع الأدمن من استخدام التطبيق.</small></div>
+ <div class="card"><h3 style="margin-top:0">رسالة تنبيه عامة</h3><textarea class="inp" id="nm" rows="3">${esc(c.notice_message)}</textarea><div class="acts"><button class="btn" data-a="saveNote">نشر الرسالة</button><button class="btn s" data-a="clearNote">مسح</button></div></div>
+ ${ctlAdmins()}${ctlUpdates()}<p class="mu">آخر تحديث: ${esc(String(c.updated_at||'').slice(0,16).replace('T',' '))}<br>المزامنة: ${DEMO?'وضع محلي (GAS_URL غير مضبوط)':OUT.length?OUT.length+' عملية معلّقة':'متصل'}${ST?' — '+ST:''}</p><div class="acts"><button class="btn s" data-a="sync">🔄 مزامنة الآن</button>${DEMO?'<button class="btn s d" data-a="reset">مسح البيانات التجريبية</button>':''}</div>`};
+const cfg=()=>{D.config.updated_at=new Date().toISOString();save();push('updateConfig',{app_status:D.config.app_status,notice_message:D.config.notice_message});render()};
+A.toggleApp=()=>{D.config.app_status=D.config.app_status==='paused'?'active':'paused';cfg()};
+A.saveNote=()=>{D.config.notice_message=$('#nm').value.trim();cfg();toast('✓ نُشرت الرسالة')};
+A.clearNote=()=>{D.config.notice_message='';cfg()};
+A.reset=()=>ask('مسح كل البيانات والعودة للبيانات التجريبية؟',()=>{D=seed();save();render(1)},'مسح');
+
+// ===== v2: تحديثات / أسماء الأدمن / إشعارات / بوابة الساكن =====
+const codeShow=n=>modal(`<h3>✓ تم تسجيل الساكن</h3><p>سلّم الساكن هذا الرمز ليدخله في زر «أنا مسجل من قبل» داخل تطبيقه:</p><div class="card" style="text-align:center"><b dir="ltr" style="font-size:2rem;letter-spacing:4px">${esc(n.access_code)}</b><br><small>${full(n)}</small></div><div class="acts"><button class="btn" data-a="close">تم</button></div>`);
+const genCode=()=>String(Math.floor(100000+Math.random()*900000));
+const updBtn=()=>UPD?`<button class="btn big upd" data-a="openUpd">🔄 يتوفر تحديث جديد، يرجى تحديث التطبيق</button>`:'';
+async function pubInfo(){if(DEMO)return;try{const r=await api('publicInfo',{},{email:'',pin:''});if(r&&r.ok){UPD=r.update_url||'';if(typeof r.notice_message==='string'&&SES&&SES.role==='user'&&!SES.code){D.config.notice_message=r.notice_message;save();if(!S.ureg)render()}const e=$('#updb');if(e)e.innerHTML=updBtn()}}catch(e){}}
+A.openUpd=()=>{if(!UPD)return;const w=window.open(UPD,'_blank');if(!w)location.href=UPD};
+
+// --- إتمام الدخول (بدون اسم إجباري) ---
+function finishLogin(r,email,pin){const u=r.user;
+ SES={email,pin,role:u.role,label:u.label};S.role=u.role;S.tab='loans';S.sub='home';S.paused='';
+ try{localStorage.setItem('mosque_ses',JSON.stringify(SES))}catch(e){}
+ D.config=r.config;save();render(1);flush()}
+async function autoName(email,pin){try{let n=(email.split('@')[0]||'أدمن').slice(0,40);if(n.length<3)n+=' (أدمن)';const r=await api('setAdminName',{name:n},{email,pin});return r&&r.ok?r:null}catch(e){return null}}
+
+// --- إشعارات المالك والأدمن (طلبات الإعارة) ---
+const reqCard=q=>{const r=D.residents.find(x=>x.resident_id===q.resident_id)||{},t=String(q.created_at||'').slice(0,16).replace('T',' '),kv=(a,b)=>`<div class="kv"><span class="mu">${a}</span><b>${b}</b></div>`;
+ return `<div class="card"><div class="row"><b>${esc(q.first_name)} ${esc(q.last_name)}</b><small>🕒 ${esc(t)}</small></div>${kv('ابن',esc(r.father_name||'—'))}${kv('الهاتف',`<a href="tel:${esc(q.phone)}">${esc(q.phone)}</a>`)}${r.national_id?kv('بطاقة التعريف',esc(r.national_id)):''}${kv('اشتراك هذا الشهر',paid(r)?'مدفوع':'غير مدفوع')}${kv('تاريخ الإرجاع',esc(q.return_date))}${kv('الأغراض والكميات',itemsTxt(q))}<div class="acts"><button class="btn sm" data-a="reqOk" data-id="${esc(q.request_id)}">✓ موافقة</button><button class="btn sm d" data-a="reqNo" data-id="${esc(q.request_id)}">✕ رفض</button></div></div>`};
+A.bell=()=>{const p=D.requests.filter(q=>q.status==='pending');modal(`<h3>🔔 طلبات الإعارة</h3>${p.map(reqCard).join('')||'<p class="mu">لا توجد طلبات جديدة.</p>'}<div class="acts"><button class="btn s" data-a="close">إغلاق</button></div>`)};
+A.reqOk=b=>{const q=D.requests.find(x=>x.request_id===b.dataset.id);if(!q)return;q.status='accepted';save();push('acceptRequest',{request_id:q.request_id});render();toast('✓ جارٍ تسجيل الإعارة');A.bell()};
+A.reqNo=b=>ask('رفض هذا الطلب؟',()=>{const q=D.requests.find(x=>x.request_id===b.dataset.id);if(!q)return;q.status='rejected';save();push('rejectRequest',{request_id:q.request_id});render();A.bell()},'رفض');
+
+// --- السكان: فلاتر وحذف ---
+A.flt=b=>{S.flt=b.dataset.f;render()};
+A.resDel=b=>{const r=D.residents.find(x=>x.resident_id===b.dataset.id);if(!r)return;
+ ask(`حذف الساكن <b>${full(r)}</b> من القائمة؟`,()=>{D.residents=D.residents.filter(x=>x.resident_id!==r.resident_id);save();push('deleteResident',{resident_id:r.resident_id});render()},'حذف')};
+
+// --- لوحة المالك: الأدمن + روابط التحديث ---
+const ctlAdmins=()=>`<div class="card"><h3 style="margin-top:0">👥 الأدمن</h3>`+(D.admins.map(a=>{const p=a.paused==='yes';return `<div class="row" style="padding:8px 0;border-top:1px solid var(--bd)"><span><b>${esc(a.name)}</b><br><small dir="ltr">${esc(a.email)}</small></span><span style="text-align:center"><span class="bg ${p?'bad':'ok'}">${p?'موقوف':'يعمل'}</span><br><button class="btn sm ${p?'':'d'}" style="margin-top:6px" data-a="admTog" data-e="${esc(a.email)}">${p?'تشغيل':'إيقاف'}</button></span></div>`}).join('')||'<p class="mu">لم يسجّل أي أدمن اسمه بعد.</p>')+`<small>الإيقاف يمنع هذا الأدمن وحده من استخدام التطبيق.</small></div>`;
+A.admTog=b=>{const a=D.admins.find(x=>x.email===b.dataset.e);if(!a)return;a.paused=a.paused==='yes'?'no':'yes';save();push('setAdminPaused',{email:a.email,paused:a.paused});render()};
+const newest=()=>[...D.updates].sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
+const ctlUpdates=()=>{const L=newest();return `<div class="card"><h3 style="margin-top:0">🔄 روابط التحديث</h3><input class="inp" id="uu" dir="ltr" placeholder="https://..."><button class="btn" style="width:100%" data-a="addUpd">نشر تحديث جديد</button><small>يظهر للأدمن والساكن زر «يتوفر تحديث جديد» في شاشة الدخول دون إظهار الرابط.</small>`
+ +L.map((u,i)=>{const on=u.active==='yes';return `<div class="row" style="padding:8px 0;border-top:1px solid var(--bd);margin-top:6px"><span style="min-width:0"><small dir="ltr" style="word-break:break-all">${esc(String(u.url).slice(0,70))}</small><br><small>${esc(String(u.created_at).slice(0,10))}${i===0?' · الأحدث':''}</small></span><span style="text-align:center"><span class="bg ${on?'ok':'wn'}">${on?'فعّال':'موقوف'}</span><br><button class="btn sm s" style="margin-top:6px" data-a="updTog" data-id="${esc(u.id)}">${on?'إيقاف':'تفعيل'}</button></span></div>`}).join('')
+ +(L.length>1?`<button class="btn s" style="width:100%;margin-top:10px" data-a="updOld">إيقاف كل التحديثات السابقة</button>`:'')+`</div>`};
+A.addUpd=()=>{const u=$('#uu').value.trim();if(!/^https?:\/\/\S+$/i.test(u)){toast('⛔ اكتب رابطاً صحيحاً يبدأ بـ https://');return}
+ const x={id:uid('u'),url:u,active:'yes',created_at:new Date().toISOString()};D.updates.push(x);save();push('addUpdate',x);render();toast('✓ نُشر التحديث')};
+A.updTog=b=>{const u=D.updates.find(x=>x.id===b.dataset.id);if(!u)return;u.active=u.active==='yes'?'no':'yes';save();push('setUpdateActive',{id:u.id,active:u.active});render()};
+A.updOld=()=>ask('إيقاف كل التحديثات السابقة وإبقاء الأحدث فقط؟',()=>{newest().slice(1).forEach(u=>u.active='no');save();push('stopOldUpdates',{});render()},'إيقاف');
+
+// ===== بوابة الساكن (واجهة مستقلة بألوان مختلفة) =====
+let UD=null;try{UD=JSON.parse(localStorage.getItem('mosque_ud'))}catch(e){}
+let UST='',busyU=false;
+const RS={pending:['⏳','طلبك قيد المعالجة','wn','قيد المعالجة'],accepted:['✅','تمت الموافقة على طلبك','ok','مقبول'],rejected:['❌','تم رفض طلبك','bad','مرفوض'],cancelled:['🚫','تم إلغاء الطلب','wn','ملغى']};
+function userRender(anim){$('#nav').innerHTML='';
+ const mk=today().slice(0,7),wrap=h=>`<section class="${anim?'scr':''}">${h}${UST?`<p class="mu">${esc(UST)}</p>`:''}</section>`;
+ if(!SES.code){const nt=D.config&&D.config.notice_message;
+  $('#hd').innerHTML=`<div class="row"><b>🏡 بوابة الساكن</b><button class="btn sm s" data-a="logout">تسجيل الخروج</button></div>`;
+  $('#app').innerHTML=wrap(S.ureg
+   ?`<div class="card"><div style="text-align:center;font-size:2.6rem">📝</div><h3 style="text-align:center">تسجيل المعلومات</h3><p>عليك التسجيل في قائمة السكان والحصول على الرمز الخاص بك من الأدمن.</p><label>أدخل رمزك</label><input class="inp" id="uc" inputmode="numeric" autocomplete="off"><div class="err" id="uce"></div><button class="btn big" data-a="ucode">تحقق</button><button class="btn big s" data-a="uBack">رجوع</button></div>`
+   :`<div class="card"><h3 style="margin-top:0">🔔 الإشعارات</h3>${nt?`<div class="nt">📢 ${esc(nt)}</div>`:'<p class="mu">لا توجد إشعارات.</p>'}</div><button class="btn big" data-a="uLink">📝 تسجيل المعلومات</button>${updBtn()}`);return}
+ const ud=UD||{},me=ud.resident||{},rq=(ud.requests||[]).slice(0,8),nm=esc(ud.notice_message||''),pd=(ud.subs||[]).includes(mk);
+ $('#hd').innerHTML=`<div class="row"><b>🏡 بوابة الساكن</b><span><small>${esc(me.first_name||'')}</small> <button class="btn sm s" data-a="logout">تسجيل الخروج</button></span></div>`;
+ if(S.paused){$('#app').innerHTML=wrap(`<div class="card" style="text-align:center;padding:32px"><div style="font-size:3rem">⏸</div><h2>التطبيق متوقف مؤقتاً</h2><p class="mu">${esc(S.paused)}</p>${updBtn()}</div>`);return}
+ const info=UD?[['الاسم',(me.first_name||'')+' '+(me.last_name||'')],['ابن',me.father_name],['الهاتف',me.phone],['بطاقة التعريف',me.national_id],['الرمز',SES.code]].filter(x=>x[1]).map(x=>`<div class="kv"><span class="mu">${x[0]}</span><b>${esc(x[1])}</b></div>`).join(''):'<p class="mu">جارٍ التحميل…</p>';
+ const ntf=(nm?`<div class="nt">📢 ${nm}</div>`:'')+(rq.map(q=>{const s=RS[q.status]||RS.pending,can=q.status==='pending'||q.status==='accepted';return `<div class="kv"><span>${s[0]} ${s[1]}<br><small>${itemsTxt(q)} · ${esc(String(q.created_at||'').slice(0,10))}</small></span><span style="text-align:center"><span class="bg ${s[2]}">${s[3]}</span>${can?`<br><button class="btn sm d" style="margin-top:6px" data-a="uCancel" data-id="${esc(q.request_id)}">إلغاء الطلب</button>`:''}</span></div>`}).join('')||(nm?'':'<p class="mu">لا توجد إشعارات.</p>'));
+ const sb=ud.agreed?`<div class="card"><h3 style="margin-top:0">💳 نظام الاشتراكات</h3><div class="kv"><span>اشتراك هذا الشهر (${mk})</span><span class="bg ${pd?'ok':'wn'}">${pd?'✓ مدفوع':'غير مدفوع'}</span></div></div>`:`<button class="btn big s" data-a="uSubs">💳 نظام الاشتراكات</button>`;
+ $('#app').innerHTML=wrap(`<div class="card"><h3 style="margin-top:0">🔔 الإشعارات</h3>${ntf}</div><div class="card"><h3 style="margin-top:0">👤 معلوماتي</h3>${info}</div>${sb}<button class="btn big" data-a="uReq">📦 طلب إعارة</button>`)}
+async function userPull(){if(!SES||SES.role!=='user'||!SES.code||busyU)return;busyU=true;
+ try{const r=await api('userData',{name:SES.name,code:SES.code});
+  if(r.paused)S.paused=r.notice_message||'متوقف';
+  else if(r.bad_code){S.ureg=false;toast('⚠ الرمز لم يعد صالحاً، أعد تسجيل معلوماتك');SES.code='';try{localStorage.setItem('mosque_ses',JSON.stringify(SES))}catch(e){}UD=null;S.paused=''}
+  else if(!r.ok)throw new Error(r.error);
+  else{S.paused='';const old=(UD&&UD.requests)||[];
+   r.data.requests.forEach(q=>{const o=old.find(x=>x.request_id===q.request_id);if(o&&o.status==='pending'&&(q.status==='accepted'||q.status==='rejected'))toast(q.status==='accepted'?'✅ تمت الموافقة على طلبك':'❌ تم رفض طلبك')});
+   UD=r.data;try{localStorage.setItem('mosque_ud',JSON.stringify(UD))}catch(e){}}
+  UST=''}
+ catch(e){UST=e instanceof TypeError?'بلا اتصال — آخر بيانات محفوظة':String(e.message)}
+ busyU=false;render()}
+A.uLink=()=>{S.ureg=true;render(1)};
+A.uBack=()=>{S.ureg=false;render(1)};
+A.ucode=async b=>{const code=dg($('#uc').value),er=$('#uce');if(!code){er.textContent='أدخل الرمز';return}
+ b.disabled=true;er.textContent='';
+ try{const r=await api('userData',{name:'',code});
+  if(r.paused){er.textContent='⏸ '+(r.notice_message||'متوقف');b.disabled=false;return}
+  if(!r.ok){er.textContent=r.error||'الرمز غير صحيح';b.disabled=false;return}
+  const m=r.data.resident||{};
+  SES.code=code;SES.name=((m.first_name||'')+' '+(m.last_name||'')).trim();try{localStorage.setItem('mosque_ses',JSON.stringify(SES))}catch(e){}
+  UD=r.data;try{localStorage.setItem('mosque_ud',JSON.stringify(UD))}catch(e){}S.paused='';S.ureg=false;render(1);toast('✓ ظهرت معلوماتك المسجلة')}
+ catch(e){er.textContent='تعذّر الوصول للخادم: تحقق من الإنترنت';b.disabled=false}};
+A.uSubs=()=>{const me=(UD&&UD.resident)||{};modal(`<h3>💳 نظام الاشتراكات</h3><p>أقر بصفتي السيد <b>${esc((me.first_name||'')+' '+(me.last_name||''))}</b> صاحب الرقم <b dir="ltr">${esc(me.phone)}</b> صاحب الرمز <b dir="ltr">${esc(SES.code)}</b> أنني أوافق على نظام الاشتراكات الخاص بالحي للمساهمة في تدعيم الحي.</p><div class="err" id="er"></div><div class="acts"><button class="btn" data-a="uAgree">موافق</button><button class="btn s" data-a="close">إلغاء</button></div>`)};
+A.uAgree=async b=>{b.disabled=true;
+ try{const r=await api('agreeSubs',{code:SES.code});if(!r.ok){$('#er').textContent=r.error||'تعذّر الحفظ';b.disabled=false;return}
+  UD.agreed=true;try{localStorage.setItem('mosque_ud',JSON.stringify(UD))}catch(e){}close();render(1);toast('✓ تمت الموافقة')}
+ catch(e){$('#er').textContent='تعذّر الوصول للخادم: تحقق من الإنترنت';b.disabled=false}};
+A.uCancel=b=>{const id=b.dataset.id;ask('هل تريد إلغاء هذا الطلب؟',async()=>{
+ try{const r=await api('cancelRequest',{code:SES.code,request_id:id});if(!r.ok){toast('⛔ '+(r.error||'تعذّر الإلغاء'));return}toast('✓ أُلغي الطلب');userPull()}
+ catch(e){toast('تعذّر الاتصال بالخادم')}},'إلغاء الطلب')};
+A.uReq=()=>{const its=((UD&&UD.inventory)||[]).filter(i=>i.available_qty>0);
+ modal(`<h3>طلب إعارة</h3><p class="mu">اختر الأغراض والكميات المطلوبة</p>`
+ +(its.map(i=>`<div class="card q" data-id="${esc(i.id)}"><div class="row"><b>${esc(i.item_name)}</b><small>المتاح ${i.available_qty}</small></div><div class="row" style="margin-top:8px"><input class="qi" inputmode="numeric" value="00" data-max="${i.available_qty}"><button class="btn sm" data-a="qok">تأكيد</button></div><div class="err"></div></div>`).join('')||'<p class="err">لا توجد أغراض متاحة حالياً.</p>')
+ +`<label>تاريخ الإرجاع المطلوب<input class="inp" type="date" id="rd" min="${today()}"></label><div class="err" id="er"></div><div class="acts"><button class="btn" data-a="uSend">إرسال الطلب</button><button class="btn s" data-a="close">إلغاء</button></div>`)};
+A.uSend=async b=>{const items=[];let bad='';
+ document.querySelectorAll('#mo .q').forEach(q=>{const i=UD.inventory.find(x=>x.id===q.dataset.id),n=parseInt(dg(q.querySelector('.qi').value))||0;
+  if(n>i.available_qty)bad=`⛔ الكمية تتجاوز المتاح في: ${i.item_name}`;
+  else if(n>0&&!q.dataset.ok)bad=`اضغط «تأكيد» على: ${i.item_name}`;
+  else if(n>0)items.push({id:i.id,qty:n})});
+ const rd=$('#rd').value;
+ if(!bad&&!items.length)bad='اختر غرضاً واحداً على الأقل';
+ if(!bad&&(!rd||rd<today()))bad='اختر تاريخ إرجاع صحيحاً';
+ if(bad){$('#er').textContent=bad;return}
+ b.disabled=true;
+ try{const r=await api('createRequest',{name:SES.name,code:SES.code,items,return_date:rd});
+  if(!r.ok){$('#er').textContent=r.error||r.notice_message||'تعذّر إرسال الطلب';b.disabled=false;return}
+  close();toast('✓ أُرسل طلبك');userPull()}
+ catch(e){$('#er').textContent='تعذّر الإرسال: تحقق من الاتصال بالإنترنت';b.disabled=false}};
+
+const sync=()=>{if(!SES||document.hidden)return;SES.role==='user'?(SES.code?userPull():pubInfo()):flush()};
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a](b)});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.classList.contains('qi')){t.classList.remove('bad');const q=t.closest('.q');q.dataset.ok='';q.classList.remove('done');q.querySelector('.err').textContent='';q.querySelector('button').textContent='تأكيد'}
+ else if(t.id==='sq'){S.q=t.value;const l=$('#rl');if(l)l.innerHTML=resList()}});
+render(1);pubInfo();if(SES)(SES.role==='user'?userPull():flush());setInterval(sync,45e3);
+</script>
+</body>
+</html>
